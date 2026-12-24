@@ -18,6 +18,7 @@
 link.enable: 5000 | 1 | brawn.channel.member | 0 | 0 | 3000 | 3000
 link.field.enable: 5000 | 1 | role | 5 | 0 | 0
 link.field.enable: 5000 | 2 | notify | 5 | 0 | 0
+link.field.enable: 5000 | 3 | joinedAt | 5 | 0 | 0
 
 # 5001: content thread (channel, message, reply) -> member thread.
 link.enable: 5001 | 1 | brawn.content.author | 0 | 0 | 3000 | 3000

@@ -145,6 +145,12 @@ func TestLinkFields(t *testing.T) {
 	if len(fields) == 0 {
 		t.Fatal("empty fields")
 	}
+	if _, err := ChannelMemberLinkFieldsAt(ChannelRoleMember, NotifyAll, "2026-12-24T12:00:00Z"); err != nil {
+		t.Fatalf("valid joinedAt rejected: %v", err)
+	}
+	if _, err := ChannelMemberLinkFieldsAt(ChannelRoleMember, NotifyAll, "today"); err == nil {
+		t.Fatal("invalid joinedAt accepted")
+	}
 	if _, err := ChannelMemberLinkFields("owner", NotifyAll); err == nil {
 		t.Fatal("unknown role accepted")
 	}

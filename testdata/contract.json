@@ -24,7 +24,7 @@
     "inboxOwner": "brawn.inbox.owner"
   },
   "linkFields": {
-    "channelMember": { "role": 1, "notify": 2 },
+    "channelMember": { "role": 1, "notify": 2, "joinedAt": 3 },
     "readMarker": { "lastReadAt": 1, "lastReadThread": 2 }
   },
   "contentTypes": {

@@ -86,7 +86,7 @@ Brawn therefore declares typed links in schema IDs `5000–5099`:
 
 | ID | Name | Direction | Link fields |
 |---:|---|---|---|
-| 5000 | `brawn.channel.member` | member → channel | `role`: `member`/`moderator`; `notify`: `all`/`mentions`/`muted` |
+| 5000 | `brawn.channel.member` | member → channel | `role`: `member`/`moderator`; `notify`: `all`/`mentions`/`muted`; optional `joinedAt` (RFC 3339) |
 | 5001 | `brawn.content.author` | channel/message → member | — |
 | 5002 | `brawn.like` | member → message | — |
 | 5003 | `brawn.mention` | message → member | — |
@@ -173,7 +173,7 @@ start with `v`.
 const { block } = await client.fetchPackage(
   'io.comunitis.brawn',
   'https://github.com/yihan-technologies/comunitis-package-brawn',
-  '0.1.1',
+  '0.1.2',
   {
     comunitiID,
     trustedPackageKeys: {

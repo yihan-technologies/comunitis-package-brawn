@@ -89,15 +89,30 @@ func ValidateChannelMemberFields(role, notify string) error {
 	}
 }
 
-// ChannelMemberLinkFields builds the fields for a brawn.channel.member link.
+// ChannelMemberLinkFields builds the fields for a brawn.channel.member link
+// without a joinedAt timestamp (legacy-compatible form).
 func ChannelMemberLinkFields(role, notify string) ([]byte, error) {
+	return ChannelMemberLinkFieldsAt(role, notify, "")
+}
+
+// ChannelMemberLinkFieldsAt builds the fields for a brawn.channel.member link.
+// joinedAt is optional; when supplied it must be RFC 3339 and records when the
+// member joined so notification projection does not replay older mentions.
+func ChannelMemberLinkFieldsAt(role, notify, joinedAt string) ([]byte, error) {
 	if err := ValidateChannelMemberFields(role, notify); err != nil {
 		return nil, err
 	}
-	return EncodeFields(
-		Field{ID: LinkFieldChannelMemberRole, UpdateType: UpdateSet, Value: []byte(role)},
-		Field{ID: LinkFieldChannelMemberNotify, UpdateType: UpdateSet, Value: []byte(notify)},
-	)
+	fields := []Field{
+		{ID: LinkFieldChannelMemberRole, UpdateType: UpdateSet, Value: []byte(role)},
+		{ID: LinkFieldChannelMemberNotify, UpdateType: UpdateSet, Value: []byte(notify)},
+	}
+	if joinedAt != "" {
+		if err := ValidateReadMarker(joinedAt, ""); err != nil {
+			return nil, fmt.Errorf("brawn: channel member joinedAt: %w", err)
+		}
+		fields = append(fields, Field{ID: LinkFieldChannelMemberJoinedAt, UpdateType: UpdateSet, Value: []byte(joinedAt)})
+	}
+	return EncodeFields(fields...)
 }
 
 // ValidateReadMarker checks the read-marker metadata. lastReadAt must be an

@@ -38,10 +38,11 @@ const (
 
 // Link field IDs.
 const (
-	LinkFieldChannelMemberRole   uint8 = 1
-	LinkFieldChannelMemberNotify uint8 = 2
-	LinkFieldReadMarkerAt        uint8 = 1
-	LinkFieldReadMarkerThread    uint8 = 2
+	LinkFieldChannelMemberRole     uint8 = 1
+	LinkFieldChannelMemberNotify   uint8 = 2
+	LinkFieldChannelMemberJoinedAt uint8 = 3
+	LinkFieldReadMarkerAt          uint8 = 1
+	LinkFieldReadMarkerThread      uint8 = 2
 )
 
 // Brawn content types stored in the Threads object's type field (field 2).
