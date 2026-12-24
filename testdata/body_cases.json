@@ -136,6 +136,18 @@
     "valid": false
   },
   {
+    "name": "valid notification with subject fallback and hidden flag",
+    "contentType": "brawn.notification.1",
+    "body": { "schemaVersion": 1, "kind": "mention", "subjectId": "42", "hidden": true },
+    "valid": true
+  },
+  {
+    "name": "notification rejects non-numeric subject id",
+    "contentType": "brawn.notification.1",
+    "body": { "schemaVersion": 1, "kind": "mention", "subjectId": "thread-42" },
+    "valid": false
+  },
+  {
     "name": "message body rejects control characters",
     "contentType": "brawn.message.1",
     "body": { "schemaVersion": 1, "format": "brawn.markdown.1", "text": "bell\u0007", "state": "active" },

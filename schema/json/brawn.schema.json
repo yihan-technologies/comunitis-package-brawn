@@ -90,7 +90,9 @@
       "required": ["schemaVersion", "kind"],
       "properties": {
         "schemaVersion": { "const": 1 },
-        "kind": { "enum": ["mention", "reply", "channel"] }
+        "kind": { "enum": ["mention", "reply", "channel"] },
+        "subjectId": { "type": "string", "pattern": "^[0-9]{1,64}$" },
+        "hidden": { "type": "boolean" }
       },
       "additionalProperties": true
     }

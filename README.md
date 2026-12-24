@@ -61,7 +61,7 @@ UTF-8 JSON in the Threads `body` field (`1`).
 | `brawn.member.1` | `{ schemaVersion, handle, displayName, accountId, title?, bio?, pronouns?, accent?, status? }` | Member profile |
 | `brawn.message.1` | `{ schemaVersion, format, text, state, broadcast? }` | Top-level message or nested reply |
 | `brawn.inbox.1` | `{ schemaVersion }` | One member's notification inbox thread |
-| `brawn.notification.1` | `{ schemaVersion, kind }` | One mention/reply/channel notification |
+| `brawn.notification.1` | `{ schemaVersion, kind, subjectId?, hidden? }` | One mention/reply/channel notification; `subjectId` is a denormalized fallback for `brawn.notification.subject` and `hidden` marks a stale projection entry |
 
 Message format is `brawn.markdown.1`: UTF-8 Markdown owned by the client.
 Deleted messages are tombstones (`state: "deleted"`, `text: ""`) so replies keep
@@ -173,7 +173,7 @@ start with `v`.
 const { block } = await client.fetchPackage(
   'io.comunitis.brawn',
   'https://github.com/yihan-technologies/comunitis-package-brawn',
-  '0.1.2',
+  '0.1.3',
   {
     comunitiID,
     trustedPackageKeys: {

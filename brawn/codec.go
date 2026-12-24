@@ -269,12 +269,16 @@ func (i *Inbox) Validate() error {
 	return nil
 }
 
-// Notification is the body of one notification thread. Its subject is the
-// LinkTypeNotificationSubject link; read state is a LinkTypeNotificationRead
-// link. Summary text is derived from the subject, never copied here.
+// Notification is the body of one notification thread. The subject is also
+// carried by the LinkTypeNotificationSubject link; SubjectID is a denormalized
+// fallback for clients whose link view is incomplete. Hidden marks a projection
+// entry that no longer corresponds to current source content (for example a
+// mention removed by an edit) without deleting the thread.
 type Notification struct {
 	SchemaVersion int    `json:"schemaVersion"`
 	Kind          string `json:"kind"`
+	SubjectID     string `json:"subjectId,omitempty"`
+	Hidden        bool   `json:"hidden,omitempty"`
 }
 
 func (*Notification) ContentType() string { return TypeNotification }
@@ -286,10 +290,13 @@ func (n *Notification) Validate() error {
 	}
 	switch n.Kind {
 	case NotificationMention, NotificationReply, NotificationChannel:
-		return nil
 	default:
 		return &ValidationError{Field: "kind", Message: "must be mention, reply or channel"}
 	}
+	if n.SubjectID != "" && !accountIDPattern.MatchString(n.SubjectID) {
+		return &ValidationError{Field: "subjectId", Message: "must be a decimal Comunitis thread ID"}
+	}
+	return nil
 }
 
 func requiredText(field, value string, max int) error {
