@@ -42,6 +42,18 @@ link.field.enable: 5006 | 2 | lastReadThread | 5 | 0 | 0
 # 5007: member thread -> that member's notification inbox thread.
 link.enable: 5007 | 1 | brawn.inbox.owner | 0 | 0 | 3000 | 3000
 
+# Peer/state links must be removable: unlike, leave a channel, mark unread,
+# remove a mention on edit, change a read marker, and clear stale notifications.
+# Threads child links are not deletable and Brawn never removes them.
+link.deletable: 5000 | 1
+link.deletable: 5001 | 1
+link.deletable: 5002 | 1
+link.deletable: 5003 | 1
+link.deletable: 5004 | 1
+link.deletable: 5005 | 1
+link.deletable: 5006 | 1
+link.deletable: 5007 | 1
+
 # Permissions are granted on Threads object 3000. Member gets ordinary chat
 # abilities plus personal update/delete on objects that member created.
 # Admin gets all permissions on thread objects.

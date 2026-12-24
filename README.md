@@ -173,7 +173,7 @@ start with `v`.
 const { block } = await client.fetchPackage(
   'io.comunitis.brawn',
   'https://github.com/yihan-technologies/comunitis-package-brawn',
-  '0.1.0',
+  '0.1.1',
   {
     comunitiID,
     trustedPackageKeys: {
