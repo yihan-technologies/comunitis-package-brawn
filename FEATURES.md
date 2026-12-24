@@ -3,8 +3,9 @@
 This is the local, honest scoreboard for Slack parity. **Package** is ticked
 only when the `io.comunitis.brawn` contract (schema, body/link vocabulary, Go
 helper and tests) supports the capability. **Web** records the reference client
-in `brawn-frontend`: `Preview` means it works against the local-first reference
-store, not against a live Comunitis server yet.
+in `brawn-frontend`. `Live + preview` means the capability works against a live
+Comuniti through `@brawn/live` and against the local-first reference store.
+`Preview` alone means local-only or a placeholder.
 
 Slack changes its product continuously. This inventory is a snapshot of
 publicly documented Slack capabilities across Free, Pro, Business+, Enterprise
@@ -14,20 +15,21 @@ that only exist inside hosted Slack are listed for completeness and marked not
 applicable where appropriate.
 
 Legend: `[x]` supported by the local package · `[ ]` not yet supported ·
-`Preview` web feature on the local reference store · `—` not in the web client.
+`Live + preview` web feature (live Comuniti + local reference store) ·
+`Preview` local-only or placeholder · `—` not in the web client.
 
 ## 1. Workspace and channels
 
 | Done | Feature | Web | Notes |
 |---|---|---|---|
-| [x] | Thread-native workspace / org root | Preview | `brawn.org.1` is the single root thread |
-| [x] | Channels as org children | Preview | `brawn.channel.1` under the channels directory |
-| [x] | Public channel discovery and preview | Preview | Unjoined public channels can be read |
-| [x] | Join and leave a public channel | Preview | Membership is a `brawn.channel.member` link |
-| [x] | Create a channel | Preview | Creator becomes moderator |
-| [x] | Channel name, topic and purpose | Preview | Editable by moderators |
-| [x] | Channel membership directory | Preview | Link fields carry role and notify level |
-| [x] | Channel moderation role | Preview | `moderator` vs `member` on the membership link |
+| [x] | Thread-native workspace / org root | Live + preview | `brawn.org.1` is the single root thread |
+| [x] | Channels as org children | Live + preview | `brawn.channel.1` under the channels directory |
+| [x] | Public channel discovery and preview | Live + preview | Unjoined public channels can be read |
+| [x] | Join and leave a public channel | Live + preview | Membership is a `brawn.channel.member` link |
+| [x] | Create a channel | Live + preview | Creator becomes moderator |
+| [x] | Channel name, topic and purpose | Live + preview | Editable by moderators |
+| [x] | Channel membership directory | Live + preview | Link fields carry role and notify level |
+| [x] | Channel moderation role | Live + preview | `moderator` vs `member` on the membership link |
 | [x] | Channel archive flag | — | `archived` is in the channel body; no archive UI |
 | [ ] | Per-user channel sections/categories | — | |
 | [ ] | Channel bookmarks and tabs | — | |
@@ -44,16 +46,16 @@ Legend: `[x]` supported by the local package · `[ ]` not yet supported ·
 
 | Done | Feature | Web | Notes |
 |---|---|---|---|
-| [x] | Top-level channel messages | Preview | `brawn.message.1` children of a channel |
-| [x] | Markdown text: bold, italic, inline code, quote, links, lists, headings, fenced code | Preview | `brawn.markdown.1`; safe React renderer, no raw HTML |
-| [x] | Emoji in message text | Preview | Composer emoji picker inserts Unicode emoji |
-| [x] | Member mentions | Preview | `@handle` autocomplete inserts text and writes mention links |
-| [x] | Edit own message | Preview | Replaces body; Comunitis entries keep history |
-| [x] | Delete own message as tombstone | Preview | Node stays so nested replies survive |
-| [x] | Like a message | Preview | One `brawn.like` link per member/message |
-| [x] | Reply in a thread (including nested replies) | Preview | See section 3 |
+| [x] | Top-level channel messages | Live + preview | `brawn.message.1` children of a channel |
+| [x] | Markdown text: bold, italic, inline code, quote, links, lists, headings, fenced code | Live + preview | `brawn.markdown.1`; safe React renderer, no raw HTML |
+| [x] | Emoji in message text | Live + preview | Composer emoji picker inserts Unicode emoji |
+| [x] | Member mentions | Live + preview | `@handle` autocomplete inserts text and writes mention links |
+| [x] | Edit own message | Live + preview | Replaces body; Comunitis entries keep history |
+| [x] | Delete own message as tombstone | Live + preview | Node stays so nested replies survive |
+| [x] | Like a message | Live + preview | One `brawn.like` link per member/message |
+| [x] | Reply in a thread (including nested replies) | Live + preview | See section 3 |
 | [x] | Broadcast reply flag (“also send to channel” data) | — | `broadcast` is in the message body; no web toggle yet |
-| [x] | Message length and body validation | Preview | Shared body cases; 40,000-character message limit |
+| [x] | Message length and body validation | Live + preview | Shared body cases; 40,000-character message limit |
 | [ ] | `@channel`, `@here`, `@everyone` special mentions | — | Plain text only; no special fan-out semantics |
 | [ ] | Multiple emoji reactions and custom emoji | — | Current contract is a like; richer reactions need separate links/threads |
 | [ ] | Emoji reaction skin tones | — | |
@@ -64,7 +66,7 @@ Legend: `[x]` supported by the local package · `[ ]` not yet supported ·
 | [ ] | Message forwarding and sharing | — | |
 | [ ] | Copy message link | — | Thread URLs are addressable, no copy-link action yet |
 | [ ] | Edit history viewer | — | Data exists in Comunitis entries; no reader UI or helper |
-| [ ] | Message formatting toolbar | Preview | UI-only; backend format is Markdown |
+| [ ] | Message formatting toolbar | Live + preview | UI-only; backend format is Markdown |
 | [ ] | Drafts persisted across reloads/devices | — | Composer text is in-memory only |
 | [ ] | Scheduled send / send later | — | |
 | [ ] | Message reminders | — | |
@@ -82,12 +84,12 @@ Legend: `[x]` supported by the local package · `[ ]` not yet supported ·
 
 | Done | Feature | Web | Notes |
 |---|---|---|---|
-| [x] | Threaded replies | Preview | Replies are child message threads |
-| [x] | Recursive / nested replies | Preview | Reply to a reply; depth is bounded only by the tree |
-| [x] | Thread pane | Preview | URL-addressable `?thread=<root>` |
-| [x] | Reply targeting inside a thread | Preview | Replying to a nested reply creates a child thread |
-| [x] | Thread participant summary | Preview | Derived avatars, reply count, last reply time |
-| [x] | Thread mention/reply notifications | Preview | Rebuildable notification projection |
+| [x] | Threaded replies | Live + preview | Replies are child message threads |
+| [x] | Recursive / nested replies | Live + preview | Reply to a reply; depth is bounded only by the tree |
+| [x] | Thread pane | Live + preview | URL-addressable `?thread=<root>` |
+| [x] | Reply targeting inside a thread | Live + preview | Replying to a nested reply creates a child thread |
+| [x] | Thread participant summary | Live + preview | Derived avatars, reply count, last reply time |
+| [x] | Thread mention/reply notifications | Live + preview | Rebuildable notification projection |
 | [ ] | Threads follow/unfollow subscription | — | No explicit follow link |
 | [ ] | Thread summary / AI digest | — | |
 | [ ] | Multi-pane / split view | — | |
@@ -96,15 +98,15 @@ Legend: `[x]` supported by the local package · `[ ]` not yet supported ·
 
 | Done | Feature | Web | Notes |
 |---|---|---|---|
-| [x] | Notification inbox as a thread | Preview | One `brawn.inbox.1` per member with notification children |
-| [x] | Mention notifications | Preview | Projected from mention links while member of the channel |
-| [x] | Reply notifications | Preview | Projected for the parent author |
-| [x] | Read/unread notification state | Preview | `brawn.notification.read` link |
-| [x] | Mark all notifications read | Preview | Reference store loops read links; no bulk write primitive |
-| [x] | Activity feed | Preview | All/unread tabs and per-item read toggles |
-| [x] | Channel-specific notification levels | Preview | All / mentions / muted on membership link |
-| [x] | Read markers for channel unread counts | Preview | `brawn.read.marker` link; derived counts |
-| [x] | Rebuildable notification projection with dedupe | Preview | Re-running produces the same keys |
+| [x] | Notification inbox as a thread | Live + preview | One `brawn.inbox.1` per member with notification children |
+| [x] | Mention notifications | Live + preview | Projected from mention links while member of the channel |
+| [x] | Reply notifications | Live + preview | Projected for the parent author |
+| [x] | Read/unread notification state | Live + preview | `brawn.notification.read` link |
+| [x] | Mark all notifications read | Live + preview | Reference store loops read links; no bulk write primitive |
+| [x] | Activity feed | Live + preview | All/unread tabs and per-item read toggles |
+| [x] | Channel-specific notification levels | Live + preview | All / mentions / muted on membership link |
+| [x] | Read markers for channel unread counts | Live + preview | `brawn.read.marker` link; derived counts |
+| [x] | Rebuildable notification projection with dedupe | Live + preview | Re-running produces the same keys |
 | [ ] | Desktop/browser notifications | — | |
 | [ ] | Mobile push notifications | — | |
 | [ ] | Email notifications and digests | — | |
@@ -128,7 +130,7 @@ Legend: `[x]` supported by the local package · `[ ]` not yet supported ·
 | [ ] | File search | — | |
 | [ ] | Saved searches | — | |
 | [ ] | Recent searches | — | |
-| [ ] | Result context and jump-to-message highlighting | Preview | Opening a result focuses the target message |
+| [ ] | Result context and jump-to-message highlighting | Live + preview | Opening a result focuses the target message |
 | [ ] | Search across joined + public channels with permission filtering | — | No live permission boundary yet |
 
 ## 6. Direct messages and external collaboration
@@ -166,12 +168,12 @@ Legend: `[x]` supported by the local package · `[ ]` not yet supported ·
 
 | Done | Feature | Web | Notes |
 |---|---|---|---|
-| [x] | Member profile thread | Preview | `brawn.member.1` under the members directory |
-| [x] | Display name, handle, title, bio, pronouns | Preview | Validated body fields |
-| [x] | Custom status text and emoji | Preview | Stored on the profile thread |
-| [x] | Avatar color / identity accent | Preview | Initials avatar with eight accent presets |
-| [x] | Edit own profile | Preview | Shared handle uniqueness is client-side |
-| [x] | Member directory | Preview | People card and member lists |
+| [x] | Member profile thread | Live + preview | `brawn.member.1` under the members directory |
+| [x] | Display name, handle, title, bio, pronouns | Live + preview | Validated body fields |
+| [x] | Custom status text and emoji | Live + preview | Stored on the profile thread |
+| [x] | Avatar color / identity accent | Live + preview | Initials avatar with eight accent presets |
+| [x] | Edit own profile | Live + preview | Shared handle uniqueness is client-side |
+| [x] | Member directory | Live + preview | People card and member lists |
 | [x] | Account binding field | — | `accountId` in the body; live binding flow not built |
 | [ ] | Real-time presence (active/away/DND) | — | Green presence dot is cosmetic, not live presence |
 | [ ] | Profile photos and cropping | — | |
@@ -237,7 +239,7 @@ Legend: `[x]` supported by the local package · `[ ]` not yet supported ·
 
 | Done | Feature | Web | Notes |
 |---|---|---|---|
-| [x] | Workspace name, slug and description | Preview | In the org body; no full admin console |
+| [x] | Workspace name, slug and description | Live + preview | In the org body; no full admin console |
 | [x] | Package roles for members and admins | — | Declared in schema; server enforcement must be verified live |
 | [ ] | Workspace settings and branding console | — | |
 | [ ] | Billing, plans and subscription management | — | Not applicable to a self-hosted package; no hosted plan logic |
@@ -263,12 +265,12 @@ Legend: `[x]` supported by the local package · `[ ]` not yet supported ·
 
 | Done | Feature | Web | Notes |
 |---|---|---|---|
-| [ ] | Screen-reader labels and semantic landmarks | Preview | Landmarks, live regions and labelled controls; no formal screen-reader audit yet |
-| [ ] | Full keyboard navigation and visible focus | Preview | Focus-visible styling; modals trap focus and close on Escape |
-| [ ] | Quick switcher (`⌘K` / `Ctrl+K`) | Preview | Channels, people and messages |
-| [ ] | Respects reduced-motion preference | Preview | CSS motion reduction |
-| [ ] | Light and dark themes | Preview | Semantic tokens; follows `prefers-color-scheme`, remembers choice |
-| [ ] | Responsive narrow-screen layout | Preview | Drawer sidebar, bottom navigation, full-screen thread pane |
+| [ ] | Screen-reader labels and semantic landmarks | Live + preview | Landmarks, live regions and labelled controls; no formal screen-reader audit yet |
+| [ ] | Full keyboard navigation and visible focus | Live + preview | Focus-visible styling; modals trap focus and close on Escape |
+| [ ] | Quick switcher (`⌘K` / `Ctrl+K`) | Live + preview | Channels, people and messages |
+| [ ] | Respects reduced-motion preference | Live + preview | CSS motion reduction |
+| [ ] | Light and dark themes | Live + preview | Semantic tokens; follows `prefers-color-scheme`, remembers choice |
+| [ ] | Responsive narrow-screen layout | Live + preview | Drawer sidebar, bottom navigation, full-screen thread pane |
 | [ ] | Dedicated high-contrast theme | — | Standard tokens target AA contrast; no separate HC mode |
 | [ ] | Native desktop application | — | Headless core prepared; runtime not chosen |
 | [ ] | Native mobile applications (iOS/Android) | — | Headless core prepared; runtime not chosen |
@@ -283,14 +285,19 @@ Legend: `[x]` supported by the local package · `[ ]` not yet supported ·
   moderation links, profiles, Markdown messages, nested replies, mentions,
   likes, read markers, tombstones, inboxes, notifications and notification read
   state, validation and upgrade errors.
-- **Web preview:** home, activity, threads, channel timeline, nested reply pane,
+- **Web, live + preview:** home, activity, threads, channel timeline, nested reply pane,
   like and reply actions, mention autocomplete, Markdown composer, profile
   editing, public channel join/preview, channel details and notification
   settings, command palette, create-channel flow, light/dark themes and
-  responsive layouts — all on the local-first reference store.
-- **Not yet:** live Comunitis transport, onboarding/device recovery, private
-  channels, DMs, files, workspace-wide search, background notification delivery
-  and every advanced Slack/Enterprise capability above.
+  responsive layouts. The Connection dialog creates a live Comuniti on a
+  dev/operator-enabled server or connects to an existing Comuniti with a
+  registered signing key, installs pinned Threads + Brawn packages, bootstraps
+  the org, writes through the Comunitis SDK and refreshes through subscriptions
+  (polling fallback). The local-first preview store remains the default.
+- **Not yet:** self-serve account onboarding, invite redemption and key
+  recovery UX beyond the recovery bundle, private channels, DMs, files,
+  workspace-wide indexed search, background notification push and every
+  advanced Slack/Enterprise capability above.
 
 When a capability moves from [ ] to [x], add or point to a test/contract case
 that proves it and (if applicable) update the web column.

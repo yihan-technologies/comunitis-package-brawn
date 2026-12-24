@@ -18,10 +18,13 @@ The companion web client lives in
 
 - **Runtime-ready package contract:** schema, JSON Schema, Go helper and tests.
 - **Reference client:** the React/Vite web app in `brawn-frontend` exercises the
-  full contract through an in-memory/local-first `DemoBrawnStore`.
+  full contract through an in-memory/local-first `DemoBrawnStore` and through
+  the live `@brawn/live` transport. The live transport installs the pinned
+  Threads + Brawn packages, bootstraps a workspace, reads/writes the Comuniti
+  graph, materializes notifications and follows subscriptions.
 - **Preview boundary:** release one is for public channels visible to workspace
-  members. Private channels, DMs, live invite redemption and the Comunitis
-  transport adapter are not yet completed and are not ticked in
+  members. Private channels, DMs, self-serve invite redemption and account
+  recovery are not yet completed and are not ticked in
   [`FEATURES.md`](./FEATURES.md).
 
 ## Data model
@@ -135,6 +138,11 @@ sender-side outbox:
   `brawn.notification.read` link, and summary text is derived from the subject
   rather than copied.
 
+- **Every notification** may carry `subjectId` (decimal thread ID) as a
+  denormalized fallback for `brawn.notification.subject` and `hidden: true` when
+  a projection entry no longer matches source content. Clients skip hidden
+  entries; they never have to delete links on notification objects.
+
 Re-running the projection against the same domain state produces the same
 `(recipient, subject, kind)` keys and reuses the same notification threads.
 Deleting an inbox and re-running it reconstructs the notifications from source
@@ -161,8 +169,10 @@ permission.link.enable: pkg:io.comunitis.brawn:admin  | <accountID> | 0 | 0
 
 These roles are type-wide. They cannot express per-channel moderation or
 private-channel access by themselves, and Brawn does not claim they do.
-Server-side enforcement of the member/admin split must be verified on the
-target Comunitis server before a live release; UI-only gating is not security.
+The live flow in `@brawn/live` is tested with the founder key (which holds
+`super`). Before onboarding non-founder members, verify on the target Comunitis
+that their granted Brawn member role permits the writes they need; UI-only
+gating is not security.
 
 ## Installing
 
@@ -269,11 +279,11 @@ changing a fixture.
 
 ## Limitations and next steps
 
-- **Live Comunitis adapter:** the frontend runs on a local-first reference store
-  today. The next backend milestone is a `ComunitisBrawnStore` over the JS SDK
-  (graph reads, create/update/link writes, subscriptions and gap resync) with
-  integration tests against a local server. The package is already schema- and
-  helper-complete for that work.
+- **Live transport limits:** `@brawn/live` reads links per target thread and
+  reads messages from notification bodies + message text where the current
+  graph-query link caches cannot be trusted after mutations. It works and is
+  covered by a live integration suite, but larger workspaces will want batched
+  link reads or an indexer.
 - **Identity and invites:** Comunitis-native accounts and device keys still need
   an onboarding/recovery flow (key manager candidate). The demo invite link is a
   preview and does not bind an account.
