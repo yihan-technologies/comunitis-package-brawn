@@ -1,0 +1,12 @@
+# The maintainer private key is a release signing secret.
+.maintainer.key
+
+# Local build scratch.
+.build/
+*.tmp
+.DS_Store
+
+# Do NOT ignore images/*.tar or comunitis-package.sig.
+# The server fetches the container archive and signature from Git at the release
+# commit, so both must be committed. Keep the archive small; Git LFS pointers
+# do not work with the current `git show` fetcher.

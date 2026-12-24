@@ -1,0 +1,6 @@
+* text=auto
+
+# The container archive and the raw Ed25519 signature are binary. Marking them
+# explicitly keeps diffs and merge conflicts from corrupting them.
+*.tar binary
+*.sig binary

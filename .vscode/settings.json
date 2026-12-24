@@ -1,0 +1,8 @@
+{
+  "json.schemas": [
+    {
+      "fileMatch": ["/comunitis-package.json"],
+      "url": "./comunitis-package.schema.json"
+    }
+  ]
+}

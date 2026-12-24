@@ -1,0 +1,144 @@
+[
+  {
+    "name": "valid org",
+    "contentType": "brawn.org.1",
+    "body": { "schemaVersion": 1, "name": "Brawn Studio", "slug": "brawn-studio", "description": "A calmer place to work." },
+    "valid": true
+  },
+  {
+    "name": "org rejects single-character slug",
+    "contentType": "brawn.org.1",
+    "body": { "schemaVersion": 1, "name": "Brawn", "slug": "b" },
+    "valid": false
+  },
+  {
+    "name": "org rejects uppercase slug",
+    "contentType": "brawn.org.1",
+    "body": { "schemaVersion": 1, "name": "Brawn", "slug": "Brawn" },
+    "valid": false
+  },
+  {
+    "name": "valid channels directory",
+    "contentType": "brawn.directory.1",
+    "body": { "schemaVersion": 1, "kind": "channels" },
+    "valid": true
+  },
+  {
+    "name": "directory rejects unknown kind",
+    "contentType": "brawn.directory.1",
+    "body": { "schemaVersion": 1, "kind": "dms" },
+    "valid": false
+  },
+  {
+    "name": "valid channel",
+    "contentType": "brawn.channel.1",
+    "body": { "schemaVersion": 1, "name": "design-critique", "topic": "Work in progress and honest feedback", "purpose": "Share early, critique kindly." },
+    "valid": true
+  },
+  {
+    "name": "channel rejects spaces in name",
+    "contentType": "brawn.channel.1",
+    "body": { "schemaVersion": 1, "name": "design critique" },
+    "valid": false
+  },
+  {
+    "name": "valid member",
+    "contentType": "brawn.member.1",
+    "body": {
+      "schemaVersion": 1,
+      "handle": "ada",
+      "displayName": "Ada Lovelace",
+      "accountId": "42",
+      "title": "Founding engineer",
+      "bio": "Turns constraints into elegant machines.",
+      "pronouns": "she/her",
+      "accent": "teal",
+      "status": { "text": "Deep in thought", "emoji": "🧠" }
+    },
+    "valid": true
+  },
+  {
+    "name": "member rejects non-numeric account id",
+    "contentType": "brawn.member.1",
+    "body": { "schemaVersion": 1, "handle": "ada", "displayName": "Ada", "accountId": "acct-42" },
+    "valid": false
+  },
+  {
+    "name": "member rejects empty handle",
+    "contentType": "brawn.member.1",
+    "body": { "schemaVersion": 1, "handle": "", "displayName": "Ada", "accountId": "42" },
+    "valid": false
+  },
+  {
+    "name": "member ignores unknown optional fields",
+    "contentType": "brawn.member.1",
+    "body": { "schemaVersion": 1, "handle": "grace", "displayName": "Grace Hopper", "accountId": "7", "futureBadge": "compiler" },
+    "valid": true
+  },
+  {
+    "name": "valid active message",
+    "contentType": "brawn.message.1",
+    "body": { "schemaVersion": 1, "format": "brawn.markdown.1", "text": "Morning! The thread pane is ready for a first look **today**.", "state": "active" },
+    "valid": true
+  },
+  {
+    "name": "valid deleted message tombstone",
+    "contentType": "brawn.message.1",
+    "body": { "schemaVersion": 1, "format": "brawn.markdown.1", "text": "", "state": "deleted" },
+    "valid": true
+  },
+  {
+    "name": "deleted message rejects content",
+    "contentType": "brawn.message.1",
+    "body": { "schemaVersion": 1, "format": "brawn.markdown.1", "text": "still here", "state": "deleted" },
+    "valid": false
+  },
+  {
+    "name": "active message rejects blank text",
+    "contentType": "brawn.message.1",
+    "body": { "schemaVersion": 1, "format": "brawn.markdown.1", "text": "   ", "state": "active" },
+    "valid": false
+  },
+  {
+    "name": "message rejects unsupported format",
+    "contentType": "brawn.message.1",
+    "body": { "schemaVersion": 1, "format": "brawn.html.1", "text": "hello", "state": "active" },
+    "valid": false
+  },
+  {
+    "name": "message rejects future schema version",
+    "contentType": "brawn.message.1",
+    "body": { "schemaVersion": 2, "format": "brawn.markdown.1", "text": "hello", "state": "active" },
+    "valid": false
+  },
+  {
+    "name": "valid broadcast reply",
+    "contentType": "brawn.message.1",
+    "body": { "schemaVersion": 1, "format": "brawn.markdown.1", "text": "Shipping the fix now.", "state": "active", "broadcast": true },
+    "valid": true
+  },
+  {
+    "name": "valid inbox",
+    "contentType": "brawn.inbox.1",
+    "body": { "schemaVersion": 1 },
+    "valid": true
+  },
+  {
+    "name": "valid mention notification",
+    "contentType": "brawn.notification.1",
+    "body": { "schemaVersion": 1, "kind": "mention" },
+    "valid": true
+  },
+  {
+    "name": "notification rejects unknown kind",
+    "contentType": "brawn.notification.1",
+    "body": { "schemaVersion": 1, "kind": "digest" },
+    "valid": false
+  },
+  {
+    "name": "message body rejects control characters",
+    "contentType": "brawn.message.1",
+    "body": { "schemaVersion": 1, "format": "brawn.markdown.1", "text": "bell\u0007", "state": "active" },
+    "valid": false
+  }
+]

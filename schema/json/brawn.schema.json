@@ -1,0 +1,107 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/yihan-technologies/comunitis-package-brawn/schema/json/brawn.schema.json",
+  "title": "Brawn thread bodies",
+  "description": "Canonical JSON Schemas for the JSON payload in Threads field 1 (body), selected by Threads field 2 (type). Cross-field rules that JSON Schema cannot express are enforced by brawn/codec.go and packages/core; shared cases live in testdata/body_cases.json.",
+  "$defs": {
+    "org": {
+      "type": "object",
+      "required": ["schemaVersion", "name", "slug"],
+      "properties": {
+        "schemaVersion": { "const": 1 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "slug": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{1,47}$" },
+        "description": { "type": "string", "maxLength": 500 }
+      },
+      "additionalProperties": true
+    },
+    "directory": {
+      "type": "object",
+      "required": ["schemaVersion", "kind"],
+      "properties": {
+        "schemaVersion": { "const": 1 },
+        "kind": { "enum": ["channels", "members", "notifications"] }
+      },
+      "additionalProperties": true
+    },
+    "channel": {
+      "type": "object",
+      "required": ["schemaVersion", "name"],
+      "properties": {
+        "schemaVersion": { "const": 1 },
+        "name": { "type": "string", "pattern": "^[a-z0-9][a-z0-9_-]{1,63}$" },
+        "topic": { "type": "string", "maxLength": 250 },
+        "purpose": { "type": "string", "maxLength": 500 },
+        "archived": { "type": "boolean" }
+      },
+      "additionalProperties": true
+    },
+    "member": {
+      "type": "object",
+      "required": ["schemaVersion", "handle", "displayName", "accountId"],
+      "properties": {
+        "schemaVersion": { "const": 1 },
+        "handle": { "type": "string", "minLength": 2, "maxLength": 32, "pattern": "^[a-z0-9][a-z0-9_-]*(?:\\.[a-z0-9_-]+)*$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "accountId": { "type": "string", "pattern": "^[0-9]{1,64}$" },
+        "title": { "type": "string", "maxLength": 120 },
+        "bio": { "type": "string", "maxLength": 500 },
+        "pronouns": { "type": "string", "maxLength": 40 },
+        "accent": { "type": "string", "pattern": "^[a-z][a-z0-9-]{1,23}$" },
+        "status": {
+          "type": "object",
+          "required": ["text"],
+          "properties": {
+            "text": { "type": "string", "minLength": 1, "maxLength": 100 },
+            "emoji": { "type": "string", "maxLength": 16 }
+          },
+          "additionalProperties": true
+        }
+      },
+      "additionalProperties": true
+    },
+    "message": {
+      "type": "object",
+      "required": ["schemaVersion", "format", "text", "state"],
+      "properties": {
+        "schemaVersion": { "const": 1 },
+        "format": { "const": "brawn.markdown.1" },
+        "text": { "type": "string", "maxLength": 40000 },
+        "state": { "enum": ["active", "deleted"] },
+        "broadcast": { "type": "boolean" }
+      },
+      "additionalProperties": true,
+      "allOf": [
+        {
+          "if": { "properties": { "state": { "const": "active" } } },
+          "then": { "properties": { "text": { "minLength": 1, "pattern": "\\S" } } },
+          "else": { "properties": { "text": { "const": "" }, "broadcast": { "const": false } } }
+        }
+      ]
+    },
+    "inbox": {
+      "type": "object",
+      "required": ["schemaVersion"],
+      "properties": { "schemaVersion": { "const": 1 } },
+      "additionalProperties": true
+    },
+    "notification": {
+      "type": "object",
+      "required": ["schemaVersion", "kind"],
+      "properties": {
+        "schemaVersion": { "const": 1 },
+        "kind": { "enum": ["mention", "reply", "channel"] }
+      },
+      "additionalProperties": true
+    }
+  },
+  "x-brawn-contentTypes": {
+    "brawn.org.1": { "$ref": "#/$defs/org" },
+    "brawn.directory.1": { "$ref": "#/$defs/directory" },
+    "brawn.channel.1": { "$ref": "#/$defs/channel" },
+    "brawn.member.1": { "$ref": "#/$defs/member" },
+    "brawn.message.1": { "$ref": "#/$defs/message" },
+    "brawn.inbox.1": { "$ref": "#/$defs/inbox" },
+    "brawn.notification.1": { "$ref": "#/$defs/notification" }
+  }
+}

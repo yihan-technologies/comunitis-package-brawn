@@ -1,0 +1,20 @@
+{
+  "id": "io.comunitis.brawn",
+  "name": "Brawn",
+  "version": "0.1.0",
+  "maintainerKey": "GfDUAjr3ZsjJfiP4oCReTBqd9YyrZNo7sJCK2zy7Mv2z",
+  "schema": [
+    "schema/schema.dsl"
+  ],
+  "dependencies": [
+    {
+      "id": "io.comunitis.threads",
+      "version": "^1.0.0",
+      "repo": "https://github.com/yihan-technologies/comunitis-package-threads"
+    }
+  ],
+  "signatureFile": "comunitis-package.sig",
+  "files": {
+    "schema/schema.dsl": "51986fe756f9f7dc2e636a57130543c85d6b6ca76df564155031a4b943c0eced"
+  }
+}
