@@ -59,7 +59,7 @@ let allow = lt == 3000 ? (action == "link" ? childAllowed : admin) :
   ) :
   lt == 5001 ? (
     action == "delete" ? admin :
-    toId == member && (admin || (staff && len(existingAuthors) == 0))
+    admin || (toId == member && staff && len(existingAuthors) == 0)
   ) :
   lt == 5002 ? (
     action == "delete" ? fromId == member :
