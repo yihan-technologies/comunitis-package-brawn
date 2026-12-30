@@ -48,8 +48,8 @@ let childAllowed = fct == "brawn.directory.1" && tct == "brawn.channel.1" ? (sta
   fct == "brawn.message.1" && tct == "brawn.message.1" ? (fIn && (toAuthor || fMod)) :
   fct == "brawn.directory.1" && (tct == "brawn.directory.1" || tct == "brawn.member.1") ? admin :
   fct == "brawn.org.1" && tct == "brawn.directory.1" ? admin :
-  tct == "brawn.inbox.1" ? (wsRole != "" && (fromId == member || admin)) :
-  fct == "brawn.inbox.1" && tct == "brawn.notification.1" ? fOwnInbox :
+  tct == "brawn.inbox.1" ? (wsRole != "") :
+  fct == "brawn.inbox.1" && tct == "brawn.notification.1" ? (wsRole != "") :
   admin;
 let allow = lt == 3000 ? (action == "link" ? childAllowed : admin) :
   lt == 5000 ? (
@@ -70,12 +70,12 @@ let allow = lt == 3000 ? (action == "link" ? childAllowed : admin) :
     fromAuthor || admin
   ) :
   lt == 5004 ? (
-    action == "delete" ? fOwnInbox || admin :
-    fOwnInbox
+    action == "delete" ? (fOwnInbox || admin) :
+    (fOwnInbox || wsRole != "")
   ) :
   lt == 5005 ? (fromId == member && action != "delete") :
   lt == 5006 ? (fromId == member) :
-  lt == 5007 ? (fromId == member && tct == "brawn.inbox.1" && action == "link") :
+  lt == 5007 ? ((fromId == member || admin) && tct == "brawn.inbox.1" && action == "link") :
   lt == 5008 ? (
     action == "delete" ? (wsStored != "" && wsStored != "owner" && (admin || fromId == member)) :
     wsStored == "" ? (

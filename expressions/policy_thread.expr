@@ -30,6 +30,7 @@ let isOrg = ct == "brawn.org.1";
 let isDirectory = ct == "brawn.directory.1";
 let isMember = ct == "brawn.member.1";
 let isInbox = ct == "brawn.inbox.1" || ct == "brawn.notification.1";
+let isNotification = ct == "brawn.notification.1";
 let allow = action == "create" ? wsRole != "" :
   action == "view" || action == "link" ? (
     isChannel || isMessage ? canViewChannel :
@@ -40,7 +41,7 @@ let allow = action == "create" ? wsRole != "" :
   action == "update" || action == "delete" ? (
     isChannel ? moderator || admin :
     isMessage ? author || moderator || admin :
-    isInbox ? ownInbox :
+    isInbox ? (isNotification && staff ? true : ownInbox) :
     isMember ? oid == member :
     isOrg ? admin :
     false
