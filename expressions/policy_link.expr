@@ -89,4 +89,4 @@ let allow = lt == 3000 ? (action == "link" ? childAllowed : admin) :
     action == "delete" ? false :
     admin || (fromId > 0 && toId == account && (len(existingAccounts) == 0 || toId in existingAccounts) && (member > 0 ? fromId == member : len(memberIds) == 0))
   ) : false;
-{success: true, outputs: {allow: allow, reason: allow ? "" : "Brawn link policy denied"}}
+{success: true, outputs: {allow: allow, reason: allow ? "" : "Brawn link policy denied lt=" + string(lt) + " action=" + action + " ws=" + wsRole + " member=" + string(member) + " admin=" + string(admin)}}

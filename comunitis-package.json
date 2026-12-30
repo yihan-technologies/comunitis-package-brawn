@@ -1,7 +1,7 @@
 {
   "id": "io.comunitis.brawn",
   "name": "Brawn",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "maintainerKey": "GfDUAjr3ZsjJfiP4oCReTBqd9YyrZNo7sJCK2zy7Mv2z",
   "schema": [
     "schema/schema.dsl"
@@ -41,7 +41,7 @@
   ],
   "signatureFile": "comunitis-package.sig",
   "files": {
-    "expressions/policy_link.expr": "4c1734e6435de90873ffc3706699f468f0fced6bcd90fa53a68f1eeb42150319",
+    "expressions/policy_link.expr": "94f6c491de5518d09c6d8dd0668859b30ef1749233742c355e593365e4d447cd",
     "expressions/policy_thread.expr": "9df412b486650896fe95e1c364a07b05c98fde2ff9eb4fc5835d4486b7ad9f4f",
     "schema/schema.dsl": "a3224608baa35598f2ed5103d420030394009ca03a1901b31800c7e492329703"
   }
