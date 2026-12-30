@@ -40,7 +40,7 @@ let targetChannelStored = lt == 5000 ? PolStoredLinkField(5000, 3000, fromId, 30
 let wsStored = lt == 5008 ? PolStoredLinkField(5008, 3000, fromId, 3000, toId, 1) : "";
 let existingAccounts = lt == 5009 && fromType == 3000 ? PolLinkedTo(5009, 3000, fromId, 2) : [];
 let existingAuthors = fromType == 3000 ? PolLinkedTo(5001, 3000, fromId, 3000) : [];
-let callerHasWorkspace = member > 0 && len(PolLinkedTo(5008, 3000, member, 3000)) > 0;
+let workspaceHasMembers = toType == 3000 && len(PolLinkedFrom(5008, 3000, toId, 3000)) > 0;
 let manageChannel = admin || tMod;
 let canSeeTargetMessage = tch > 0 && (tIn || (staff && PolObjectField(3000, tch, 3) != "brawn.visibility=private"));
 let childAllowed = fct == "brawn.directory.1" && tct == "brawn.channel.1" ? (staff && toAuthor) :
@@ -81,12 +81,12 @@ let allow = lt == 3000 ? (action == "link" ? childAllowed : admin) :
     wsStored == "" ? (
       (owner && newRole in ["owner", "admin", "member", "guest"]) ||
       (admin && newRole in ["member", "guest"]) ||
-      (fromId == member && !callerHasWorkspace && newRole == "owner")
+      (member > 0 && fromId == member && !workspaceHasMembers && newRole == "owner")
     ) :
     wsStored != "owner" && newRole in ["owner", "admin", "member", "guest"] && (owner || (admin && wsStored != "admin" && (newRole == "member" || newRole == "guest")))
   ) :
   lt == 5009 ? (
     action == "delete" ? false :
-    admin || (fromId == member && toId == account && (len(existingAccounts) == 0 || toId in existingAccounts))
+    admin || (fromId > 0 && toId == account && (len(existingAccounts) == 0 || toId in existingAccounts) && (member > 0 ? fromId == member : len(memberIds) == 0))
   ) : false;
 {success: true, outputs: {allow: allow, reason: allow ? "" : "Brawn link policy denied"}}
