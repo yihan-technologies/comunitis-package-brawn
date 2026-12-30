@@ -73,7 +73,7 @@ let allow = lt == 3000 ? (action == "link" ? childAllowed : admin) :
     action == "delete" ? (fOwnInbox || admin) :
     (fOwnInbox || wsRole != "")
   ) :
-  lt == 5005 ? (fromId == member && action != "delete") :
+  lt == 5005 ? (fromId == member) :
   lt == 5006 ? (fromId == member) :
   lt == 5007 ? ((fromId == member || admin) && tct == "brawn.inbox.1" && action == "link") :
   lt == 5008 ? (
