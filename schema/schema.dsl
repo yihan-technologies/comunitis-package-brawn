@@ -43,6 +43,16 @@ link.field.enable: 5006 | 2 | lastReadThread | 5 | 0 | 0
 # 5007: member thread -> that member's notification inbox thread.
 link.enable: 5007 | 1 | brawn.inbox.owner | 0 | 0 | 3000 | 3000
 
+# 5008: member thread -> org root thread. Presence makes the account a
+# workspace member; the role field is owner | admin | member | guest.
+# Resource-policy expressions read this link to decide workspace capabilities.
+link.enable: 5008 | 1 | brawn.workspace.member | 0 | 0 | 3000 | 3000
+link.field.enable: 5008 | 1 | role | 5 | 0 | 0
+
+# 5009: member thread -> Comunitis account object (type 2). This binds the
+# public-key identity to the profile thread used by policy expressions.
+link.enable: 5009 | 1 | brawn.member.account | 0 | 0 | 3000 | 2
+
 # Peer/state links must be removable: unlike, leave a channel, mark unread,
 # remove a mention on edit, change a read marker, and clear stale notifications.
 # Threads child links are not deletable and Brawn never removes them.
@@ -54,6 +64,7 @@ link.deletable: 5004 | 1
 link.deletable: 5005 | 1
 link.deletable: 5006 | 1
 link.deletable: 5007 | 1
+link.deletable: 5008 | 1
 
 # Permissions are granted on Threads object 3000. Member gets ordinary chat
 # abilities plus personal update/delete on objects that member created.

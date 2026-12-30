@@ -1,0 +1,92 @@
+// Category 3 resource policy for Brawn links (5000-5099) and Brawn-owned
+// Threads child links (3000). The server calls it only when a Brawn endpoint
+// participates. It sees both endpoints and the proposed link fields, so it is
+// also the authority for role grants, memberships and author bindings.
+
+let account = PolCallerAccount();
+let memberIds = PolLinkedFrom(5009, 2, account, 3000);
+let member = len(memberIds) > 0 ? memberIds[0] : 0;
+let rootIds = member > 0 ? PolLinkedTo(5008, 3000, member, 3000) : [];
+let root = len(rootIds) > 0 ? rootIds[0] : 0;
+let wsRole = root > 0 ? PolStoredLinkField(5008, 3000, member, 3000, root, 1) : "";
+let owner = wsRole == "owner";
+let admin = owner || wsRole == "admin";
+let staff = admin || wsRole == "member";
+let lt = PolLinkType();
+let action = PolAction();
+let fromType = PolFromType();
+let fromId = PolFromID();
+let toType = PolToType();
+let toId = PolToID();
+let newRole = PolLinkField(1);
+let fct = fromType == 3000 ? PolObjectField(3000, fromId, 2) : "";
+let tct = toType == 3000 ? PolObjectField(3000, toId, 2) : "";
+let fch = fromType == 3000 ? PolAncestorField(3000, fromId, 3000, 3000, 2, "brawn.channel.1") : 0;
+let tch = toType == 3000 ? PolAncestorField(3000, toId, 3000, 3000, 2, "brawn.channel.1") : 0;
+let fIn = member > 0 && fch > 0 && member in PolLinkedFrom(5000, 3000, fch, 3000);
+let tIn = member > 0 && tch > 0 && member in PolLinkedFrom(5000, 3000, tch, 3000);
+let fRole = fIn ? PolStoredLinkField(5000, 3000, member, 3000, fch, 1) : "";
+let tRole = tIn ? PolStoredLinkField(5000, 3000, member, 3000, tch, 1) : "";
+let fMod = fIn && fRole == "moderator";
+let tMod = tIn && tRole == "moderator";
+let tPrivate = tct == "brawn.channel.1" && PolObjectField(3000, toId, 3) == "brawn.visibility=private";
+let fromAuthor = fromType == 3000 && member > 0 && member in PolLinkedTo(5001, 3000, fromId, 3000);
+let toAuthor = toType == 3000 && member > 0 && member in PolLinkedTo(5001, 3000, toId, 3000);
+let fInbox = fromType == 3000 ? PolAncestorField(3000, fromId, 3000, 3000, 2, "brawn.inbox.1") : 0;
+let tInbox = toType == 3000 ? PolAncestorField(3000, toId, 3000, 3000, 2, "brawn.inbox.1") : 0;
+let fOwnInbox = fInbox > 0 && member > 0 && member in PolLinkedFrom(5007, 3000, fInbox, 3000);
+let tOwnInbox = tInbox > 0 && member > 0 && member in PolLinkedFrom(5007, 3000, tInbox, 3000);
+let targetChannelStored = lt == 5000 ? PolStoredLinkField(5000, 3000, fromId, 3000, toId, 1) : "";
+let wsStored = lt == 5008 ? PolStoredLinkField(5008, 3000, fromId, 3000, toId, 1) : "";
+let existingAccounts = lt == 5009 && fromType == 3000 ? PolLinkedTo(5009, 3000, fromId, 2) : [];
+let existingAuthors = fromType == 3000 ? PolLinkedTo(5001, 3000, fromId, 3000) : [];
+let callerHasWorkspace = member > 0 && len(PolLinkedTo(5008, 3000, member, 3000)) > 0;
+let manageChannel = admin || tMod;
+let canSeeTargetMessage = tch > 0 && (tIn || (staff && PolObjectField(3000, tch, 3) != "brawn.visibility=private"));
+let childAllowed = fct == "brawn.directory.1" && tct == "brawn.channel.1" ? (staff && toAuthor) :
+  fct == "brawn.channel.1" && tct == "brawn.message.1" ? (fIn && (toAuthor || fMod)) :
+  fct == "brawn.message.1" && tct == "brawn.message.1" ? (fIn && (toAuthor || fMod)) :
+  fct == "brawn.directory.1" && (tct == "brawn.directory.1" || tct == "brawn.member.1") ? admin :
+  fct == "brawn.org.1" && tct == "brawn.directory.1" ? admin :
+  tct == "brawn.inbox.1" ? (wsRole != "" && (fromId == member || admin)) :
+  fct == "brawn.inbox.1" && tct == "brawn.notification.1" ? fOwnInbox :
+  admin;
+let allow = lt == 3000 ? (action == "link" ? childAllowed : admin) :
+  lt == 5000 ? (
+    action == "delete" ? (fromId == member || manageChannel) :
+    targetChannelStored == "" ? (manageChannel || (fromId == member && staff && !tPrivate)) :
+    (fromId == member && newRole == "") || (manageChannel && newRole in ["member", "moderator"])
+  ) :
+  lt == 5001 ? (
+    action == "delete" ? admin :
+    toId == member && (admin || (staff && len(existingAuthors) == 0))
+  ) :
+  lt == 5002 ? (
+    action == "delete" ? fromId == member :
+    fromId == member && canSeeTargetMessage
+  ) :
+  lt == 5003 ? (
+    action == "delete" ? fromAuthor || admin :
+    fromAuthor || admin
+  ) :
+  lt == 5004 ? (
+    action == "delete" ? fOwnInbox || admin :
+    fOwnInbox
+  ) :
+  lt == 5005 ? (fromId == member && action != "delete") :
+  lt == 5006 ? (fromId == member) :
+  lt == 5007 ? (fromId == member && tct == "brawn.inbox.1" && action == "link") :
+  lt == 5008 ? (
+    action == "delete" ? (wsStored != "" && wsStored != "owner" && (admin || fromId == member)) :
+    wsStored == "" ? (
+      (owner && newRole in ["owner", "admin", "member", "guest"]) ||
+      (admin && newRole in ["member", "guest"]) ||
+      (fromId == member && !callerHasWorkspace && newRole == "owner")
+    ) :
+    wsStored != "owner" && newRole in ["owner", "admin", "member", "guest"] && (owner || (admin && wsStored != "admin" && (newRole == "member" || newRole == "guest")))
+  ) :
+  lt == 5009 ? (
+    action == "delete" ? false :
+    admin || (fromId == member && toId == account && (len(existingAccounts) == 0 || toId in existingAccounts))
+  ) : false;
+{success: true, outputs: {allow: allow, reason: allow ? "" : "Brawn link policy denied"}}

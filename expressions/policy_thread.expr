@@ -1,0 +1,48 @@
+// Category 3 resource policy for Brawn thread objects (type 3000).
+// The server calls this only for Brawn content types and passes server-derived
+// caller/resource facts. It is package-signed; workspace members configure role
+// and membership links, never this code.
+
+let account = PolCallerAccount();
+let memberIds = PolLinkedFrom(5009, 2, account, 3000);
+let member = len(memberIds) > 0 ? memberIds[0] : 0;
+let rootIds = member > 0 ? PolLinkedTo(5008, 3000, member, 3000) : [];
+let root = len(rootIds) > 0 ? rootIds[0] : 0;
+let wsRole = root > 0 ? PolStoredLinkField(5008, 3000, member, 3000, root, 1) : "";
+let owner = wsRole == "owner";
+let admin = owner || wsRole == "admin";
+let staff = admin || wsRole == "member";
+let action = PolAction();
+let oid = PolObjectID();
+let ct = oid > 0 ? PolObjectField(3000, oid, 2) : "";
+let channel = oid > 0 ? PolAncestorField(3000, oid, 3000, 3000, 2, "brawn.channel.1") : 0;
+let inChannel = member > 0 && channel > 0 && member in PolLinkedFrom(5000, 3000, channel, 3000);
+let channelRole = inChannel ? PolStoredLinkField(5000, 3000, member, 3000, channel, 1) : "";
+let moderator = inChannel && channelRole == "moderator";
+let private = channel > 0 && PolObjectField(3000, channel, 3) == "brawn.visibility=private";
+let canViewChannel = inChannel || (!private && staff);
+let author = member > 0 && oid > 0 && member in PolLinkedTo(5001, 3000, oid, 3000);
+let inbox = oid > 0 ? PolAncestorField(3000, oid, 3000, 3000, 2, "brawn.inbox.1") : 0;
+let ownInbox = member > 0 && inbox > 0 && member in PolLinkedFrom(5007, 3000, inbox, 3000);
+let isChannel = ct == "brawn.channel.1";
+let isMessage = ct == "brawn.message.1";
+let isOrg = ct == "brawn.org.1";
+let isDirectory = ct == "brawn.directory.1";
+let isMember = ct == "brawn.member.1";
+let isInbox = ct == "brawn.inbox.1" || ct == "brawn.notification.1";
+let allow = action == "create" ? wsRole != "" :
+  action == "view" || action == "link" ? (
+    isChannel || isMessage ? canViewChannel :
+    isInbox ? ownInbox :
+    isOrg || isDirectory || isMember ? wsRole != "" :
+    false
+  ) :
+  action == "update" || action == "delete" ? (
+    isChannel ? moderator || admin :
+    isMessage ? author || moderator || admin :
+    isInbox ? ownInbox :
+    isMember ? oid == member :
+    isOrg ? admin :
+    false
+  ) : false;
+{success: true, outputs: {allow: allow, reason: allow ? "" : "Brawn resource policy denied " + action}}

@@ -1,20 +1,48 @@
 {
   "id": "io.comunitis.brawn",
   "name": "Brawn",
-  "version": "0.1.3",
+  "version": "0.2.0",
   "maintainerKey": "GfDUAjr3ZsjJfiP4oCReTBqd9YyrZNo7sJCK2zy7Mv2z",
   "schema": [
     "schema/schema.dsl"
   ],
+  "expressions": [
+    {
+      "key": "policy_thread",
+      "category": 3,
+      "vari": "policy:3000",
+      "index": 0,
+      "version": 1,
+      "outputs": [
+        "allow",
+        "reason"
+      ],
+      "bodyFile": "expressions/policy_thread.expr"
+    },
+    {
+      "key": "policy_link",
+      "category": 3,
+      "vari": "policy:link",
+      "index": 0,
+      "version": 1,
+      "outputs": [
+        "allow",
+        "reason"
+      ],
+      "bodyFile": "expressions/policy_link.expr"
+    }
+  ],
   "dependencies": [
     {
       "id": "io.comunitis.threads",
-      "version": "^1.0.0",
+      "version": "^1.1.0",
       "repo": "https://github.com/yihan-technologies/comunitis-package-threads"
     }
   ],
   "signatureFile": "comunitis-package.sig",
   "files": {
-    "schema/schema.dsl": "13067af81fd8e85cdf15e14905c2247c6d47381e1f084b808d76c5847b88aa66"
+    "expressions/policy_link.expr": "3d39ed895e5577280e35d21ec60ac2cdb49568ba4e75252e2562b9be277687f0",
+    "expressions/policy_thread.expr": "9df412b486650896fe95e1c364a07b05c98fde2ff9eb4fc5835d4486b7ad9f4f",
+    "schema/schema.dsl": "a3224608baa35598f2ed5103d420030394009ca03a1901b31800c7e492329703"
   }
 }
