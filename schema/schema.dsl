@@ -73,8 +73,16 @@ link.deletable: 5008 | 1
 # Grants are assigned after install with a signed root-config update:
 #   permission.link.enable: pkg:io.comunitis.brawn:member | <accountID> | 0 | 0
 #   permission.link.enable: pkg:io.comunitis.brawn:admin  | <accountID> | 0 | 0
+permission.role.enable: pkg:io.comunitis.brawn:owner | 3000 | 0 | 0 | 0 | 0 | 0
+permission.role.enable: pkg:io.comunitis.brawn:admin | 3000 | 0 | 0 | 0 | 0 | 0
 permission.role.enable: pkg:io.comunitis.brawn:member | 3000 | 0 | 0 | 1 | 0 | 0
 permission.role.enable: pkg:io.comunitis.brawn:member | 3000 | 0 | 0 | 4 | 0 | 0
 permission.role.enable: pkg:io.comunitis.brawn:member | 3000 | 0 | 0 | 5 | 0 | 0
 permission.role.enable: pkg:io.comunitis.brawn:member | 3000 | 0 | 0 | 9 | 0 | 0
-permission.role.enable: pkg:io.comunitis.brawn:admin | 3000 | 0 | 0 | 0 | 0 | 0
+permission.role.enable: pkg:io.comunitis.brawn:guest | 3000 | 0 | 0 | 1 | 0 | 0
+permission.role.enable: pkg:io.comunitis.brawn:guest | 3000 | 0 | 0 | 4 | 0 | 0
+permission.role.enable: pkg:io.comunitis.brawn:guest | 3000 | 0 | 0 | 5 | 0 | 0
+permission.role.enable: pkg:io.comunitis.brawn:channel_moderator | 3000 | 0 | 0 | 0 | 0 | 0
+permission.role.enable: pkg:io.comunitis.brawn:channel_member | 3000 | 0 | 0 | 1 | 0 | 0
+permission.role.enable: pkg:io.comunitis.brawn:channel_member | 3000 | 0 | 0 | 4 | 0 | 0
+permission.role.enable: pkg:io.comunitis.brawn:channel_member | 3000 | 0 | 0 | 5 | 0 | 0
