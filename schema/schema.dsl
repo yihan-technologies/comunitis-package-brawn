@@ -1,7 +1,7 @@
 # Brawn package schema.
 #
 # Brawn does not declare its own object type. Every domain object is a Threads
-# thread (object 3000) whose body and type identify its Brawn content. The
+# thread (object 3000) whose body and type identify the Brawn content. The
 # parent -> child containment tree uses the Threads package's child link 3000.
 #
 # Brawn adds typed links for peer/state relationships. Typed links are used
@@ -68,11 +68,8 @@ link.deletable: 5008 | 1
 
 # Permissions are granted on Threads object 3000. Member gets ordinary chat
 # abilities plus personal update/delete on objects that member created.
-# Admin gets all permissions on thread objects.
-#
-# Grants are assigned after install with a signed root-config update:
-#   permission.link.enable: pkg:io.comunitis.brawn:member | <accountID> | 0 | 0
-#   permission.link.enable: pkg:io.comunitis.brawn:admin  | <accountID> | 0 | 0
+# Admin gets all permissions on thread objects. Public roles are the optional
+# workspace baseline bound to account 0 (everyone) by an owner.
 permission.role.enable: pkg:io.comunitis.brawn:owner | 3000 | 0 | 0 | 0 | 0 | 0
 permission.role.enable: pkg:io.comunitis.brawn:admin | 3000 | 0 | 0 | 0 | 0 | 0
 permission.role.enable: pkg:io.comunitis.brawn:member | 3000 | 0 | 0 | 1 | 0 | 0
@@ -86,3 +83,12 @@ permission.role.enable: pkg:io.comunitis.brawn:channel_moderator | 3000 | 0 | 0 
 permission.role.enable: pkg:io.comunitis.brawn:channel_member | 3000 | 0 | 0 | 1 | 0 | 0
 permission.role.enable: pkg:io.comunitis.brawn:channel_member | 3000 | 0 | 0 | 4 | 0 | 0
 permission.role.enable: pkg:io.comunitis.brawn:channel_member | 3000 | 0 | 0 | 5 | 0 | 0
+# Public roles are safe to bind to account 0. The policy expressions restrict
+# what each baseline can touch; these static grants only permit creates/links
+# that the policy then gates.
+permission.role.enable: pkg:io.comunitis.brawn:public_reader | 3000 | 0 | 0 | 1 | 0 | 0
+permission.role.enable: pkg:io.comunitis.brawn:public_reader | 3000 | 0 | 0 | 4 | 0 | 0
+permission.role.enable: pkg:io.comunitis.brawn:public_reader | 3000 | 0 | 0 | 5 | 0 | 0
+permission.role.enable: pkg:io.comunitis.brawn:public | 3000 | 0 | 0 | 1 | 0 | 0
+permission.role.enable: pkg:io.comunitis.brawn:public | 3000 | 0 | 0 | 4 | 0 | 0
+permission.role.enable: pkg:io.comunitis.brawn:public | 3000 | 0 | 0 | 5 | 0 | 0

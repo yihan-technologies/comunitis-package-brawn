@@ -6,21 +6,28 @@
 let account = PolCallerAccount();
 let memberIds = PolLinkedFrom(5009, 2, account, 3000);
 let member = len(memberIds) > 0 ? memberIds[0] : 0;
-let rootIds = member > 0 ? PolLinkedTo(5008, 3000, member, 3000) : [];
-let root = len(rootIds) > 0 ? rootIds[0] : 0;
-let legacyWsRole = root > 0 ? PolStoredLinkField(5008, 3000, member, 3000, root, 1) : "";
-let boundOwner = len(PolBoundRoleScopes("pkg:io.comunitis.brawn:owner", "workspace")) > 0;
-let boundAdmin = len(PolBoundRoleScopes("pkg:io.comunitis.brawn:admin", "workspace")) > 0;
-let boundMember = len(PolBoundRoleScopes("pkg:io.comunitis.brawn:member", "workspace")) > 0;
-let boundGuest = len(PolBoundRoleScopes("pkg:io.comunitis.brawn:guest", "workspace")) > 0;
-let boundWsRole = boundOwner ? "owner" : (boundAdmin ? "admin" : (boundMember ? "member" : (boundGuest ? "guest" : "")));
-let wsRole = boundWsRole != "" ? boundWsRole : legacyWsRole;
-let owner = wsRole == "owner";
-let admin = owner || wsRole == "admin";
-let staff = admin || wsRole == "member";
+let legacyRootIds = member > 0 ? PolLinkedTo(5008, 3000, member, 3000) : [];
+let legacyRoot = len(legacyRootIds) > 0 ? legacyRootIds[0] : 0;
+let legacyWsRole = legacyRoot > 0 ? PolStoredLinkField(5008, 3000, member, 3000, legacyRoot, 1) : "";
 let action = PolAction();
 let oid = PolObjectID();
 let ct = oid > 0 ? PolObjectField(3000, oid, 2) : "";
+let objRoot = oid > 0 ? PolAncestorField(3000, oid, 3000, 3000, 2, "brawn.org.1") : 0;
+let root = objRoot > 0 ? objRoot : legacyRoot;
+let boundOwner = root > 0 && PolBoundRole("pkg:io.comunitis.brawn:owner", "workspace", root);
+let boundAdmin = root > 0 && PolBoundRole("pkg:io.comunitis.brawn:admin", "workspace", root);
+let boundMember = root > 0 && PolBoundRole("pkg:io.comunitis.brawn:member", "workspace", root);
+let boundGuest = root > 0 && PolBoundRole("pkg:io.comunitis.brawn:guest", "workspace", root);
+let boundPublic = root > 0 && PolBoundRole("pkg:io.comunitis.brawn:public", "workspace", root);
+let boundPublicReader = root > 0 && PolBoundRole("pkg:io.comunitis.brawn:public_reader", "workspace", root);
+let boundWsRole = boundOwner ? "owner" : (boundAdmin ? "admin" : (boundMember ? "member" : (boundGuest ? "guest" : "")));
+let wsRole = boundWsRole != "" ? boundWsRole : (legacyWsRole != "" ? legacyWsRole : (boundPublic ? "public" : (boundPublicReader ? "public_reader" : "")));
+let owner = wsRole == "owner";
+let admin = owner || wsRole == "admin";
+let staff = admin || wsRole == "member";
+let publicAccess = wsRole == "public" || wsRole == "public_reader";
+let participant = staff || wsRole == "public";
+let known = wsRole != "";
 let channel = oid > 0 ? PolAncestorField(3000, oid, 3000, 3000, 2, "brawn.channel.1") : 0;
 let legacyInChannel = member > 0 && channel > 0 && member in PolLinkedFrom(5000, 3000, channel, 3000);
 let boundChannelMember = channel > 0 && PolBoundRole("pkg:io.comunitis.brawn:channel_member", "channel", channel);
@@ -29,7 +36,7 @@ let inChannel = boundChannelMember || boundModerator || legacyInChannel;
 let channelRole = boundModerator ? "moderator" : (legacyInChannel ? PolStoredLinkField(5000, 3000, member, 3000, channel, 1) : "");
 let moderator = boundModerator || (legacyInChannel && channelRole == "moderator");
 let private = channel > 0 && PolObjectField(3000, channel, 3) == "brawn.visibility=private";
-let canViewChannel = inChannel || (!private && staff);
+let canViewChannel = inChannel || (!private && (staff || publicAccess));
 let author = member > 0 && oid > 0 && member in PolLinkedTo(5001, 3000, oid, 3000);
 let inbox = oid > 0 ? PolAncestorField(3000, oid, 3000, 3000, 2, "brawn.inbox.1") : 0;
 let ownInbox = member > 0 && inbox > 0 && member in PolLinkedFrom(5007, 3000, inbox, 3000);
@@ -40,11 +47,11 @@ let isDirectory = ct == "brawn.directory.1";
 let isMember = ct == "brawn.member.1";
 let isInbox = ct == "brawn.inbox.1" || ct == "brawn.notification.1";
 let isNotification = ct == "brawn.notification.1";
-let allow = action == "create" ? wsRole != "" :
+let allow = action == "create" ? known :
   action == "view" || action == "link" ? (
     isChannel || isMessage ? canViewChannel :
     isInbox ? ownInbox :
-    isOrg || isDirectory || isMember ? wsRole != "" :
+    isOrg || isDirectory || isMember ? known :
     false
   ) :
   action == "update" || action == "delete" ? (

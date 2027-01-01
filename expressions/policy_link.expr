@@ -6,18 +6,9 @@
 let account = PolCallerAccount();
 let memberIds = PolLinkedFrom(5009, 2, account, 3000);
 let member = len(memberIds) > 0 ? memberIds[0] : 0;
-let rootIds = member > 0 ? PolLinkedTo(5008, 3000, member, 3000) : [];
-let root = len(rootIds) > 0 ? rootIds[0] : 0;
-let legacyWsRole = root > 0 ? PolStoredLinkField(5008, 3000, member, 3000, root, 1) : "";
-let boundOwner = len(PolBoundRoleScopes("pkg:io.comunitis.brawn:owner", "workspace")) > 0;
-let boundAdmin = len(PolBoundRoleScopes("pkg:io.comunitis.brawn:admin", "workspace")) > 0;
-let boundMember = len(PolBoundRoleScopes("pkg:io.comunitis.brawn:member", "workspace")) > 0;
-let boundGuest = len(PolBoundRoleScopes("pkg:io.comunitis.brawn:guest", "workspace")) > 0;
-let boundWsRole = boundOwner ? "owner" : (boundAdmin ? "admin" : (boundMember ? "member" : (boundGuest ? "guest" : "")));
-let wsRole = boundWsRole != "" ? boundWsRole : legacyWsRole;
-let owner = wsRole == "owner";
-let admin = owner || wsRole == "admin";
-let staff = admin || wsRole == "member";
+let legacyRootIds = member > 0 ? PolLinkedTo(5008, 3000, member, 3000) : [];
+let legacyRoot = len(legacyRootIds) > 0 ? legacyRootIds[0] : 0;
+let legacyWsRole = legacyRoot > 0 ? PolStoredLinkField(5008, 3000, member, 3000, legacyRoot, 1) : "";
 let lt = PolLinkType();
 let action = PolAction();
 let fromType = PolFromType();
@@ -27,6 +18,24 @@ let toId = PolToID();
 let newRole = PolLinkField(1);
 let fct = fromType == 3000 ? PolObjectField(3000, fromId, 2) : "";
 let tct = toType == 3000 ? PolObjectField(3000, toId, 2) : "";
+let fRoot = fromType == 3000 && fromId > 0 ? PolAncestorField(3000, fromId, 3000, 3000, 2, "brawn.org.1") : 0;
+let tRoot = toType == 3000 && toId > 0 ? PolAncestorField(3000, toId, 3000, 3000, 2, "brawn.org.1") : 0;
+let root = fRoot > 0 ? fRoot : tRoot;
+let scopeRoot = root > 0 ? root : legacyRoot;
+let boundOwner = scopeRoot > 0 && PolBoundRole("pkg:io.comunitis.brawn:owner", "workspace", scopeRoot);
+let boundAdmin = scopeRoot > 0 && PolBoundRole("pkg:io.comunitis.brawn:admin", "workspace", scopeRoot);
+let boundMember = scopeRoot > 0 && PolBoundRole("pkg:io.comunitis.brawn:member", "workspace", scopeRoot);
+let boundGuest = scopeRoot > 0 && PolBoundRole("pkg:io.comunitis.brawn:guest", "workspace", scopeRoot);
+let boundPublic = scopeRoot > 0 && PolBoundRole("pkg:io.comunitis.brawn:public", "workspace", scopeRoot);
+let boundPublicReader = scopeRoot > 0 && PolBoundRole("pkg:io.comunitis.brawn:public_reader", "workspace", scopeRoot);
+let boundWsRole = boundOwner ? "owner" : (boundAdmin ? "admin" : (boundMember ? "member" : (boundGuest ? "guest" : "")));
+let wsRole = boundWsRole != "" ? boundWsRole : (legacyWsRole != "" ? legacyWsRole : (boundPublic ? "public" : (boundPublicReader ? "public_reader" : "")));
+let owner = wsRole == "owner";
+let admin = owner || wsRole == "admin";
+let staff = admin || wsRole == "member";
+let publicAccess = wsRole == "public" || wsRole == "public_reader";
+let participant = staff || wsRole == "public";
+let known = wsRole != "";
 let fch = fromType == 3000 ? PolAncestorField(3000, fromId, 3000, 3000, 2, "brawn.channel.1") : 0;
 let tch = toType == 3000 ? PolAncestorField(3000, toId, 3000, 3000, 2, "brawn.channel.1") : 0;
 let fLegacyIn = member > 0 && fch > 0 && member in PolLinkedFrom(5000, 3000, fch, 3000);
@@ -54,28 +63,28 @@ let existingAccounts = lt == 5009 && fromType == 3000 ? PolLinkedTo(5009, 3000, 
 let existingAuthors = fromType == 3000 ? PolLinkedTo(5001, 3000, fromId, 3000) : [];
 let workspaceHasMembers = toType == 3000 && len(PolLinkedFrom(5008, 3000, toId, 3000)) > 0;
 let manageChannel = admin || tMod;
-let canSeeTargetMessage = tch > 0 && (tIn || (staff && PolObjectField(3000, tch, 3) != "brawn.visibility=private"));
+let canSeeTargetMessage = tch > 0 && (tIn || ((staff || publicAccess) && PolObjectField(3000, tch, 3) != "brawn.visibility=private"));
 let childAllowed = fct == "brawn.directory.1" && tct == "brawn.channel.1" ? (staff && toAuthor) :
   fct == "brawn.channel.1" && tct == "brawn.message.1" ? (fIn && (toAuthor || fMod)) :
   fct == "brawn.message.1" && tct == "brawn.message.1" ? (fIn && (toAuthor || fMod)) :
-  fct == "brawn.directory.1" && (tct == "brawn.directory.1" || tct == "brawn.member.1") ? admin :
+  fct == "brawn.directory.1" && (tct == "brawn.directory.1" || tct == "brawn.member.1") ? (admin || (publicAccess && tct == "brawn.member.1" && toId == member)) :
   fct == "brawn.org.1" && tct == "brawn.directory.1" ? admin :
-  tct == "brawn.inbox.1" ? (wsRole != "") :
-  fct == "brawn.inbox.1" && tct == "brawn.notification.1" ? (wsRole != "") :
+  tct == "brawn.inbox.1" ? known :
+  fct == "brawn.inbox.1" && tct == "brawn.notification.1" ? known :
   admin;
 let allow = lt == 3000 ? (action == "link" ? childAllowed : admin) :
   lt == 5000 ? (
     action == "delete" ? (fromId == member || manageChannel) :
-    targetChannelStored == "" ? (manageChannel || (fromId == member && staff && !tPrivate)) :
+    targetChannelStored == "" ? (manageChannel || (fromId == member && participant && !tPrivate)) :
     (fromId == member && newRole == "") || (manageChannel && newRole in ["member", "moderator"])
   ) :
   lt == 5001 ? (
     action == "delete" ? admin :
-    admin || (toId == member && staff && len(existingAuthors) == 0)
+    admin || (toId == member && (staff || publicAccess) && len(existingAuthors) == 0)
   ) :
   lt == 5002 ? (
     action == "delete" ? fromId == member :
-    fromId == member && canSeeTargetMessage
+    fromId == member && participant && canSeeTargetMessage
   ) :
   lt == 5003 ? (
     action == "delete" ? fromAuthor || admin :
@@ -83,7 +92,7 @@ let allow = lt == 3000 ? (action == "link" ? childAllowed : admin) :
   ) :
   lt == 5004 ? (
     action == "delete" ? (fOwnInbox || admin) :
-    (fOwnInbox || wsRole != "")
+    (fOwnInbox || known)
   ) :
   lt == 5005 ? (fromId == member) :
   lt == 5006 ? (fromId == member) :
