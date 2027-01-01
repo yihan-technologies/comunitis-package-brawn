@@ -12,7 +12,7 @@ let legacyWsRole = legacyRoot > 0 ? PolStoredLinkField(5008, 3000, member, 3000,
 let action = PolAction();
 let oid = PolObjectID();
 let ct = oid > 0 ? PolObjectField(3000, oid, 2) : "";
-let objRoot = oid > 0 ? PolAncestorField(3000, oid, 3000, 3000, 2, "brawn.org.1") : 0;
+let objRoot = PolObjectRoot();
 let root = objRoot > 0 ? objRoot : legacyRoot;
 let boundOwner = root > 0 && PolBoundRole("pkg:io.comunitis.brawn:owner", "workspace", root);
 let boundAdmin = root > 0 && PolBoundRole("pkg:io.comunitis.brawn:admin", "workspace", root);
@@ -28,7 +28,7 @@ let staff = admin || wsRole == "member";
 let publicAccess = wsRole == "public" || wsRole == "public_reader";
 let participant = staff || wsRole == "public";
 let known = wsRole != "";
-let channel = oid > 0 ? PolAncestorField(3000, oid, 3000, 3000, 2, "brawn.channel.1") : 0;
+let channel = PolObjectChannel();
 let legacyInChannel = member > 0 && channel > 0 && member in PolLinkedFrom(5000, 3000, channel, 3000);
 let boundChannelMember = channel > 0 && PolBoundRole("pkg:io.comunitis.brawn:channel_member", "channel", channel);
 let boundModerator = channel > 0 && PolBoundRole("pkg:io.comunitis.brawn:channel_moderator", "channel", channel);
@@ -38,7 +38,7 @@ let moderator = boundModerator || (legacyInChannel && channelRole == "moderator"
 let private = channel > 0 && PolObjectField(3000, channel, 3) == "brawn.visibility=private";
 let canViewChannel = inChannel || (!private && (staff || publicAccess));
 let author = member > 0 && oid > 0 && member in PolLinkedTo(5001, 3000, oid, 3000);
-let inbox = oid > 0 ? PolAncestorField(3000, oid, 3000, 3000, 2, "brawn.inbox.1") : 0;
+let inbox = PolObjectInbox();
 let ownInbox = member > 0 && inbox > 0 && member in PolLinkedFrom(5007, 3000, inbox, 3000);
 let isChannel = ct == "brawn.channel.1";
 let isMessage = ct == "brawn.message.1";
