@@ -23,8 +23,10 @@ link.field.enable: 5000 | 3 | joinedAt | 5 | 0 | 0
 # 5001: content thread (channel, message, reply) -> member thread.
 link.enable: 5001 | 1 | brawn.content.author | 0 | 0 | 3000 | 3000
 
-# 5002: member thread -> message thread. One like per member and message.
+# 5002: member thread -> message thread. One reaction per member and message.
+# Field 1 carries the reaction emoji; legacy links without it mean a default like.
 link.enable: 5002 | 1 | brawn.like | 0 | 0 | 3000 | 3000
+link.field.enable: 5002 | 1 | reaction | 5 | 0 | 0
 
 # 5003: message thread -> mentioned member thread.
 link.enable: 5003 | 1 | brawn.mention | 0 | 0 | 3000 | 3000
@@ -92,3 +94,17 @@ permission.role.enable: pkg:io.comunitis.brawn:public_reader | 3000 | 0 | 0 | 5 
 permission.role.enable: pkg:io.comunitis.brawn:public | 3000 | 0 | 0 | 1 | 0 | 0
 permission.role.enable: pkg:io.comunitis.brawn:public | 3000 | 0 | 0 | 4 | 0 | 0
 permission.role.enable: pkg:io.comunitis.brawn:public | 3000 | 0 | 0 | 5 | 0 | 0
+
+# Profile pictures and other Brawn-owned CFP files (type 8 manifests).
+# Workspace members can upload files for their own profile; viewers can read
+# the manifest/parts needed to render profile pictures.
+permission.role.enable: pkg:io.comunitis.brawn:owner | 8 | 0 | 0 | 1 | 0 | 0
+permission.role.enable: pkg:io.comunitis.brawn:owner | 8 | 0 | 0 | 5 | 0 | 0
+permission.role.enable: pkg:io.comunitis.brawn:admin | 8 | 0 | 0 | 1 | 0 | 0
+permission.role.enable: pkg:io.comunitis.brawn:admin | 8 | 0 | 0 | 5 | 0 | 0
+permission.role.enable: pkg:io.comunitis.brawn:member | 8 | 0 | 0 | 1 | 0 | 0
+permission.role.enable: pkg:io.comunitis.brawn:member | 8 | 0 | 0 | 5 | 0 | 0
+permission.role.enable: pkg:io.comunitis.brawn:guest | 8 | 0 | 0 | 1 | 0 | 0
+permission.role.enable: pkg:io.comunitis.brawn:guest | 8 | 0 | 0 | 5 | 0 | 0
+permission.role.enable: pkg:io.comunitis.brawn:public_reader | 8 | 0 | 0 | 5 | 0 | 0
+permission.role.enable: pkg:io.comunitis.brawn:public | 8 | 0 | 0 | 5 | 0 | 0

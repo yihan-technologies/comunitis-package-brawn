@@ -75,7 +75,7 @@ let childAllowed = fct == "brawn.directory.1" && tct == "brawn.channel.1" ? (sta
 let allow = lt == 3000 ? (action == "link" ? childAllowed : admin) :
   lt == 5000 ? (
     action == "delete" ? (fromId == member || manageChannel) :
-    targetChannelStored == "" ? (manageChannel || (fromId == member && participant && !tPrivate)) :
+    targetChannelStored == "" ? (manageChannel || (fromId == member && participant && (!tPrivate || toAuthor))) :
     (fromId == member && newRole == "") || (manageChannel && newRole in ["member", "moderator"])
   ) :
   lt == 5001 ? (
