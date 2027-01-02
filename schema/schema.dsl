@@ -95,9 +95,9 @@ permission.role.enable: pkg:io.comunitis.brawn:public | 3000 | 0 | 0 | 1 | 0 | 0
 permission.role.enable: pkg:io.comunitis.brawn:public | 3000 | 0 | 0 | 4 | 0 | 0
 permission.role.enable: pkg:io.comunitis.brawn:public | 3000 | 0 | 0 | 5 | 0 | 0
 
-# Profile pictures and other Brawn-owned CFP files (type 8 manifests).
-# Workspace members can upload files for their own profile; viewers can read
-# the manifest/parts needed to render profile pictures.
+# Brawn-owned CFP files (type 8 manifests): profile pictures and message
+# attachments. Workspace members can upload files; viewers can read the
+# manifest and parts needed to render or download them.
 permission.role.enable: pkg:io.comunitis.brawn:owner | 8 | 0 | 0 | 1 | 0 | 0
 permission.role.enable: pkg:io.comunitis.brawn:owner | 8 | 0 | 0 | 5 | 0 | 0
 permission.role.enable: pkg:io.comunitis.brawn:admin | 8 | 0 | 0 | 1 | 0 | 0
